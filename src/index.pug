@@ -1,0 +1,118 @@
+extends layout
+
+mixin item(title)
+  li.buoy__list-item
+    h3.buoy__list-item-title= title
+    block
+
+mixin text
+  p.buoy__list-item-description
+    block
+
+block content
+
+  header.buoy__header
+    img.buoy__logo(src='images/buoy.svg' alt='Simple tilted buoy illustration')
+    div.buoy__intro
+      h1.buoy__title Buoy
+      p.buoy__subtitle A DigitalOcean (DO) help guide
+        span  (CSCI E31)
+  main.buoy__main
+    section.buoy__section
+      div.buoy__container
+        h2.buoy__section-title Accessing DigitalOcean
+        ul.buoy__list
+          +item('Logging into DO with SSH')
+            +text Log in with the IP address shown for your Droplet in the DO Control Panel:
+            code ssh root@[insert ip-address]
+            +text
+              | New Droplets start with the user #[code root]. DO recommends SSH keys over a password. If you don't have a key yet, make one on your own computer, then add the public key when you create the Droplet:
+            code ssh-keygen
+          +item('Logging in from the browser')
+            +text
+              | If SSH isn't working, open your Droplet in the Control Panel and click #[strong Web Console]. More in DO's #[a(href='https://docs.digitalocean.com/products/droplets/how-to/connect-with-console/') Droplet Console guide].
+    section.buoy__section
+      div.buoy__container
+        h2.buoy__section-title Troubleshooting DigitalOcean
+        p App working locally, but not working on DO? Have you:
+        p
+          | Steps that use #[code pm2], #[code nodejs] or Nginx assume DO's #[a(href='https://docs.digitalocean.com/products/marketplace/catalog/nodejs/') Node.js 1-Click Droplet], which sets those up for you.
+        ul.buoy__list
+          +item('Checked your Node version?')
+            +text Compare the version on DO with the one on your computer:
+            code node --version
+            +text
+              | Use a version marked LTS on the #[a(href='https://nodejs.org/en/about/previous-releases') Node.js releases page]. In December 2026 those are 22, 24 and 26.
+          +item('Pulled the latest changes from your GitHub repo?')
+            +text To pull your latest GitHub changes, from the project root:
+            code git pull origin [insert branch-name]
+          +item('Installed your npm dependencies?')
+            +text Install exactly what is in your package-lock.json, from the project root:
+            code npm ci
+            +text If your project has no package-lock.json, use:
+            code npm install
+          +item('Added environment variables?')
+            +text If your application needs environment variables that aren't in your repo, add them on DO. Create or edit the env file in your project root directory:
+            code nano .env
+            +text
+              | Keep #[code .env] out of git, and let only the user that runs your app read it. For the #[code nodejs] user:
+            code sudo chown nodejs .env && chmod 600 .env
+            +text
+              | Node doesn't read #[code .env] by itself. Load it with the #[code dotenv] package, or with Node's own option:
+            code node --env-file=.env [insert file-name]
+          +item('Checked the error messages?')
+            +text See which apps PM2 is running, then read their logs:
+            code sudo -u nodejs pm2 list
+            code sudo -u nodejs pm2 logs
+          +item('Restarted your app?')
+            +text PM2 keeps your app running after you log out. The first time, start it from your project root directory:
+            code sudo -u nodejs pm2 start [insert file-name]
+            +text After a change, restart it:
+            code sudo -u nodejs pm2 restart [insert app-name]
+            +text Save the list of running apps, so they come back after a reboot:
+            code sudo -u nodejs pm2 save
+            +text
+              | If they don't come back after a reboot, follow PM2's #[a(href='https://pm2.keymetrics.io/docs/usage/startup/') startup guide].
+            +text To run it once instead, and see errors straight away:
+            code node [insert file-name]
+          +item('Stopped old processes?')
+            +text Stop an app that PM2 started, or it will start again by itself:
+            code sudo -u nodejs pm2 stop [insert app-name]
+            +text For anything else, find the Node processes that are running:
+            code ps aux | grep node
+            +text Then stop one, using its process number:
+            code sudo kill [insert process-number]
+          +item('Port number already in use error (Error: listen EADDRINUSE)?')
+            +text Each process needs its own port number. Either change the port your app uses, or stop the process that is using it.
+            +text Find out what is using a port:
+            code sudo lsof -P -i tcp:3000
+            +text List all the ports in use:
+            code sudo lsof -P -i tcp -s tcp:LISTEN
+          +item('Had an issue using port 3000?')
+            +text
+              | The 1-Click Droplet runs a sample app called #[code hello] on port 3000. Remove it, then save:
+            code sudo -u nodejs pm2 delete hello
+            code sudo -u nodejs pm2 save
+          +item('Pointed Nginx at your app?')
+            +text Nginx takes visitors on port 80 and passes them to your app. If your app doesn't use port 3000, change the port number in this file:
+            code sudo nano /etc/nginx/sites-available/default
+            +text Check the file for mistakes, then restart Nginx:
+            code sudo nginx -t
+            code sudo systemctl restart nginx
+          +item('Allowed your port through the firewall?')
+            +text See what is open. The 1-Click Droplet opens 22 (SSH), 80 (HTTP) and 443 (HTTPS):
+            code sudo ufw status
+            +text Behind Nginx, your app's own port can stay closed. Open it only if visitors go to that port directly (ex. 8080):
+            code sudo ufw allow [insert port-number]/tcp
+            +text If you also use a DO Cloud Firewall, allow the port there too.
+          +item('Added your IP to MongoDB?')
+            +text
+              | In Atlas, go to #[strong Database & Network Access], then #[strong IP Access List], and add your Droplet's IP address. More in the #[a(href='https://www.mongodb.com/docs/atlas/security/ip-access-list/') Atlas IP access list guide].
+          +item('Rebooted your Droplet?')
+            +text As a last resort, reboot from the command line. This disconnects you and takes your site down for a moment:
+            code sudo reboot
+    section.buoy__section
+      div.buoy__container
+        h2.buoy__section-title Still not working?
+        p Read the #[a(href='https://docs.digitalocean.com/products/droplets/') DO Droplet docs], ask #[a(href='https://www.digitalocean.com/support/') DO support], or, for CSCI E31, reach out to teaching staff on #[a(href='https://canvas.harvard.edu/') Canvas].
+        p.buoy__checked Steps checked against the DigitalOcean, Node.js and MongoDB docs in December 2026.
