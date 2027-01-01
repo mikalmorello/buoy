@@ -28,3 +28,7 @@ The branch `pre-ai` holds the original Express version. Leave it untouched.
 
 ## Outside services
 No API, database, key or account. Google Fonts supplies the heading font; without it the page uses a system font.
+
+## Contact form
+The Contact link opens the shared form in `public/contact-form.js`, kept the same on every site. Messages go through
+Formspree (free plan).
