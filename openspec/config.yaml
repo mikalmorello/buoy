@@ -1,0 +1,7 @@
+schema: spec-driven
+
+context: |
+  Buoy: a DigitalOcean help guide for Node projects.
+  A static page built with Pug and Sass, on GitHub Pages. No API, database or key.
+  Follow the shared standards in mikalmorello/standards.
+  Design, illustration and writing are made by people. Never change the owner's name or branding without approval.
